@@ -3,7 +3,7 @@
 // fails, so a test can never email anyone or write to the real Sanity project.
 import http from 'node:http'
 import https from 'node:https'
-import { syncBuiltinESMExports } from 'node:module'
+import { createRequire, syncBuiltinESMExports } from 'node:module'
 import net from 'node:net'
 
 const PORT = process.env.STAND_IN_PORT
@@ -23,6 +23,11 @@ globalThis.fetch = async (input, init) => {
     body: hasBody ? await request.arrayBuffer() : undefined,
   })
 }
+
+// The Sanity client brings its own fetch, from undici by way of get-it. It has to be
+// swapped here, before the client loads and keeps a copy.
+const require = createRequire(import.meta.url)
+createRequire(require.resolve('get-it'))('undici').fetch = globalThis.fetch
 
 const realRequest = http.request
 for (const [module, protocol] of [
