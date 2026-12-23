@@ -14,7 +14,6 @@ export interface UserData {
   lastName: string
   email: string
   phone?: string
-  isSubscribed?: boolean
 }
 
 // Medical Conditions structure matching intakeForm.ts schema exactly
@@ -222,13 +221,13 @@ export interface ContactFormData {
 
   // Form-specific fields (matching contactForm.ts schema exactly)
   messageBody?: string
-  subscribeToNewsletter?: boolean
 }
 
 // Utility functions for creating/updating users and form submissions
 
 /**
- * Create or update a user in Sanity
+ * Create or update a user in Sanity. The forms have no newsletter signup, so an existing
+ * user's `isSubscribed` is left as it is.
  */
 export async function createOrUpdateUser(
   client: SanityClient,
@@ -247,7 +246,6 @@ export async function createOrUpdateUser(
         firstName: userData.firstName,
         lastName: userData.lastName,
         phone: userData.phone || existingUser.phone,
-        isSubscribed: userData.isSubscribed ?? existingUser.isSubscribed,
       })
       .commit()
 
@@ -261,7 +259,7 @@ export async function createOrUpdateUser(
       lastName: userData.lastName,
       email: userData.email,
       phone: userData.phone,
-      isSubscribed: userData.isSubscribed || false,
+      isSubscribed: false,
     })
 
     return newUser._id
@@ -281,7 +279,6 @@ export async function createIntakeFormSubmission(
     lastName: formData.lastName,
     email: formData.email,
     phone: formData.phone,
-    isSubscribed: false, // Intake form doesn't have newsletter subscription
   }
 
   const userId = await createOrUpdateUser(client, userData)
@@ -335,7 +332,6 @@ export async function createContactFormSubmission(
     lastName: formData.lastName,
     email: formData.emailAddress, // contactForm uses emailAddress field
     phone: formData.phoneNumber, // contactForm uses phoneNumber field
-    isSubscribed: formData.subscribeToNewsletter || false,
   }
 
   const userId = await createOrUpdateUser(client, userData)
