@@ -1,5 +1,5 @@
-import { sanityClient } from './client'
 import type { QueryParams } from 'sanity'
+import { sanityClient } from './client'
 
 export async function loadQuery<QueryResponse>({
   query,
