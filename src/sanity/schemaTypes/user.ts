@@ -1,4 +1,5 @@
-import { EnvelopeIcon, UserIcon } from '@sanity/icons'
+import { EnvelopeIcon } from '@sanity/icons/Envelope'
+import { UserIcon } from '@sanity/icons/User'
 import { defineField, defineType } from 'sanity'
 
 export default defineType({

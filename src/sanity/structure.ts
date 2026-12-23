@@ -1,4 +1,8 @@
-import { BookIcon, ClipboardIcon, EnvelopeIcon, FolderIcon, UserIcon } from '@sanity/icons'
+import { BookIcon } from '@sanity/icons/Book'
+import { ClipboardIcon } from '@sanity/icons/Clipboard'
+import { EnvelopeIcon } from '@sanity/icons/Envelope'
+import { FolderIcon } from '@sanity/icons/Folder'
+import { UserIcon } from '@sanity/icons/User'
 
 export const structure = (S: any) => {
   return S.list()

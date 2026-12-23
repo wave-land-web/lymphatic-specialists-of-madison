@@ -1,5 +1,5 @@
 // TODO: add proper validation and error handling
-import { EnvelopeIcon } from '@sanity/icons'
+import { EnvelopeIcon } from '@sanity/icons/Envelope'
 import { defineField, defineType } from 'sanity'
 
 export default defineType({
