@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
-  timeout: 20_000,
+  timeout: 60_000,
   use: {
     baseURL: `http://localhost:${SITE_PORT}`,
     // Chrome is already on Macs here and on GitHub's machines

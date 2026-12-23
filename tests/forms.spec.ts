@@ -30,7 +30,10 @@ test.afterEach(async () => {
 const solveChallenge = async (page: Page) => {
   // Not check(): the box only stays ticked once the browser has solved the challenge
   await page.locator('altcha-widget input[type="checkbox"]').click()
-  await expect(page.locator('altcha-widget input[name="altcha"]')).not.toHaveValue('')
+  // How long solving takes is random, and slower on GitHub's machines
+  await expect(page.locator('altcha-widget input[name="altcha"]')).not.toHaveValue('', {
+    timeout: 30_000,
+  })
 }
 
 const expectNothingSent = async () => {
