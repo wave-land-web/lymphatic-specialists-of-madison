@@ -13,9 +13,6 @@ node_modules/
 # vscode
 .vscode/
 
-# Copilot 
-.github/
-
 # logs
 npm-debug.log*
 yarn-debug.log*
@@ -28,6 +25,9 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# test results
+test-results/
 
 # misc
 NOTES.md

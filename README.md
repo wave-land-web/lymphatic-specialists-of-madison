@@ -20,6 +20,17 @@
    - Push your branch: `git push origin feature/your-feature-name`
    - Open a pull request on GitHub targeting `staging`
 
+### Checks
+
+Every pull request runs four checks (`.github/workflows/ci.yml`):
+
+- **Code:** types and lint.
+- **Forms:** fills in the contact and intake forms in Chrome. Run it locally with `npm test`.
+- **Secrets:** no passwords, keys or `.env` files in any commit (rules in `.gitleaks.toml`).
+- **Packages:** no new package with a critical security hole.
+
+The form tests never send email or save patient records. Resend and Sanity are stand-ins, and every other way out to the internet is blocked (`tests/stand-ins/`).
+
 ### Pull Request Template
 
 ```markdown
