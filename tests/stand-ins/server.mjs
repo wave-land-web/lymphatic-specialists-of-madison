@@ -1,13 +1,17 @@
 // Plays the part of Sanity and Resend during tests, and remembers what it was sent.
 //   GET  /seen    what the site saved and emailed
-//   POST /reset   forget it all; ?sanity=down makes Sanity refuse to save
+//   POST /reset   forget it all; ?sanity=down makes Sanity refuse to save, and
+//                 ?subscriber=<email> makes them someone Sanity already knows
 import http from 'node:http'
 
 let seen
 let sanityIsDown
-const reset = (down = false) => {
+let subscriber
+const reset = (options = new URLSearchParams()) => {
   seen = { saved: [], emails: [], keys: [] }
-  sanityIsDown = down
+  sanityIsDown = options.get('sanity') === 'down'
+  const email = options.get('subscriber')
+  subscriber = email && { _id: 'private.subscriber', _type: 'user', email, isSubscribed: true }
 }
 reset()
 
@@ -15,11 +19,15 @@ reset()
 function answer(method, path, body) {
   const [, host, rest] = path.match(/^\/([^/]+)(\/.*)$/) ?? []
 
-  if (host?.endsWith('.sanity.io') && rest.includes('/data/query/')) return { result: null }
+  if (host?.endsWith('.sanity.io') && rest.includes('/data/query/')) {
+    return { result: subscriber ?? null }
+  }
 
   if (host?.endsWith('.sanity.io') && rest.includes('/data/mutate/')) {
     if (sanityIsDown) return undefined
-    const documents = body.mutations.map((mutation) => Object.values(mutation)[0])
+    const documents = body.mutations.map(({ create, patch }) =>
+      patch ? { _id: patch.id, _type: 'user', ...patch.set } : create,
+    )
     seen.saved.push(...documents)
     return {
       transactionId: 'test',
@@ -46,7 +54,7 @@ http
     if (url.pathname === '/') return send(200, {})
     if (url.pathname === '/seen') return send(200, seen)
     if (url.pathname === '/reset') {
-      reset(url.searchParams.get('sanity') === 'down')
+      reset(url.searchParams)
       return send(200, {})
     }
 

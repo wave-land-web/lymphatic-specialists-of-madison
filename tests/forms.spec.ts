@@ -36,6 +36,15 @@ const solveChallenge = async (page: Page) => {
   })
 }
 
+/** Someone who gets the newsletter writes in. Their record may be updated, but not that. */
+const expectStillSubscribed = async () => {
+  const { saved } = await seen()
+  expect(saved[0]).toMatchObject({ _id: 'private.subscriber', firstName: PATIENT.first })
+  expect(saved[0]).not.toHaveProperty('isSubscribed')
+}
+const startAsSubscriber = () =>
+  fetch(`${STAND_IN}/reset?subscriber=${PATIENT.email}`, { method: 'POST' })
+
 const expectNothingSent = async () => {
   const { saved, emails } = await seen()
   expect(saved).toEqual([])
@@ -89,6 +98,14 @@ test.describe('contact form', () => {
     await submit(page)
     await expect(page.locator('#email-address')).toBeFocused()
     await expectNothingSent()
+  })
+
+  test('keeps a newsletter subscriber subscribed', async ({ page }) => {
+    await startAsSubscriber()
+    await fillIn(page)
+    await submit(page)
+    await expect(page.locator('#form-message-text')).toContainText('Thank you for your message')
+    await expectStillSubscribed()
   })
 
   test("says so when the message can't be saved", async ({ page }) => {
@@ -145,6 +162,14 @@ test.describe('intake form', () => {
     })
     for (const { _id } of saved) expect(_id).toMatch(/^private\./)
     expectEmails(emails)
+  })
+
+  test('keeps a newsletter subscriber subscribed', async ({ page }) => {
+    await startAsSubscriber()
+    await fillIn(page)
+    await submit(page)
+    await expect(page.locator('#form-message-text')).toContainText('Thank you for submitting')
+    await expectStillSubscribed()
   })
 
   test('needs the cancellation policy accepted', async ({ page }) => {

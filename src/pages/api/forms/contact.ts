@@ -59,7 +59,6 @@ export const POST: APIRoute = async ({ request }) => {
     const emailAddress = formData.get('email-address') as string
     const phoneNumber = formData.get('phone-number') as string
     const messageBody = formData.get('message') as string
-    const subscribeToNewsletter = formData.get('newsletter-subscribe') === 'on'
 
     // Validate required fields
     if (!firstName || !lastName || !emailAddress) {
@@ -87,7 +86,6 @@ export const POST: APIRoute = async ({ request }) => {
       emailAddress,
       phoneNumber: phoneNumber || undefined,
       messageBody: messageBody || undefined,
-      subscribeToNewsletter,
     }
 
     // Create contact form submission in Sanity
